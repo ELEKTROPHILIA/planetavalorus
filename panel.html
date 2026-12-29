@@ -1,0 +1,70 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Panel | Planeta Valorus</title>
+<style>
+:root{--n:#0d1b36;--a:#1565d8;--c:#35b6f0;--y:#ffc31f;--f:#eef7ff}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{font:17px/1.6 Nunito,sans-serif;background:var(--f);color:var(--n);padding-bottom:100px}
+h1,h2,h3,nav,.btn{font-family:Fredoka,sans-serif}
+nav{position:sticky;top:0;z-index:5;background:var(--n);display:flex;gap:6px;padding:12px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:4px 14px;border-radius:30px;white-space:nowrap;margin:auto}
+nav a:hover,nav a:focus{background:var(--y);color:var(--n)}
+header{background:radial-gradient(circle at 50% 35%,#1c3f66,#0c1a2e 75%);color:#fff;text-align:center;padding:40px 20px 70px;border-radius:0 0 50% 50%/0 0 50px 50px}
+.planeta{width:min(300px,70vw);aspect-ratio:380/340;object-fit:cover;-webkit-mask:radial-gradient(closest-side,#000 80%,transparent);mask:radial-gradient(closest-side,#000 80%,transparent);animation:f 5s ease-in-out infinite}
+@keyframes f{50%{transform:translateY(-10px)}}@media(prefers-reduced-motion:reduce){.planeta{animation:none}}
+h1{font-size:clamp(2.4rem,9vw,4.8rem);line-height:1.05;color:var(--y);text-shadow:0 5px 0 #a85d00}
+.btn{display:inline-block;margin-top:20px;background:var(--y);color:var(--n);border:3px solid var(--n);box-shadow:0 5px 0 var(--n);border-radius:40px;padding:10px 26px;font-size:1.1rem;cursor:pointer;text-decoration:none}
+section{max-width:960px;margin:auto;padding:56px 20px 0}h2{font-size:2.1rem;color:var(--a);margin-bottom:14px}
+.foto{width:100%;border:5px solid var(--n);border-radius:24px;display:block}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.k{background:#fff;border:3px solid var(--n);border-radius:22px;padding:20px}.k h3{font-size:1.5rem}
+.radio{background:var(--a);color:#fff;border-radius:28px;padding:28px;text-align:center}
+form{display:grid;gap:12px;max-width:520px}input,textarea{font:inherit;padding:12px;border:3px solid var(--n);border-radius:14px}
+a{color:var(--a)}footer{text-align:center;padding:50px 20px 0}
+#bar{position:fixed;bottom:0;left:0;right:0;background:var(--n);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:4px solid var(--y);z-index:6}
+#bar button{width:50px;height:50px;border-radius:50%;border:0;background:var(--y);font-size:20px;cursor:pointer}#st{flex:1}#vol{width:90px}
+</style><style>body{padding-bottom:40px}nav button{margin:auto;white-space:nowrap}button{cursor:pointer}main{max-width:720px;margin:auto;padding:24px 20px}.k{margin-bottom:14px;overflow-wrap:anywhere}.k button{margin:8px 8px 0 0}[hidden]{display:none!important}</style></head><body>
+<nav id="tabs" hidden></nav><main><h2>Panel de control</h2><p id="msg" role="status"></p>
+<form id="login"><input type="email" name="correo" placeholder="Correo" aria-label="Correo" required><input type="password" name="clave" placeholder="Contraseña" aria-label="Contraseña" required><button class="btn">Entrar</button></form>
+<form id="nuevo" hidden><input name="titulo" placeholder="Título" aria-label="Título" maxlength="100" required><textarea name="detalle" rows="3" placeholder="Detalle (fecha, lugar, precio…)" aria-label="Detalle" maxlength="600"></textarea><input type="url" name="enlace" placeholder="Enlace del video (YouTube, MP4…)" aria-label="Enlace del video" pattern="https://.*"><label id="chat"><input type="checkbox" name="chat" checked> Activar chat en este video</label><input type="file" name="video" accept="video/mp4,video/webm" aria-label="Video"><button class="btn">Guardar</button></form>
+<div id="lista" style="margin-top:20px"></div><p><a href="index.html">Ver la página</a></p></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
+<script>
+const $=id=>document.getElementById(id), say=t=>$("msg").textContent=t;
+const el=(t,x,c)=>{const e=document.createElement(t);if(x)e.textContent=x;if(c)e.className=c;return e};
+const TABS={videos:"Videos",comentarios:"Comentarios",cartelera:"Cartelera",tienda:"Tienda",alianzas:"Alianzas",mensajes:"Mensajes"};
+let db,tab="videos";
+function boton(t,accion){const b=el("button",t);b.type="button";b.onclick=async()=>{if(t==="Borrar"&&!confirm("¿Seguro que quieres borrar?"))return;const r=await accion();if(r.error)return say(r.error.message);ver()};return b}
+async function ver(){
+  const t=tab, propio=["cartelera","tienda","alianzas"].includes(t), tabla=propio?"contenido":t;
+  const f=$("nuevo");f.hidden=!(propio||t==="videos");f.video.hidden=f.enlace.hidden=$("chat").hidden=propio;
+  let q=db.from(tabla).select("*").order("created_at",{ascending:false});if(propio)q=q.eq("tipo",t);
+  const r=await q;if(t!==tab)return;$("lista").replaceChildren();
+  if(r.error)return say(r.error.message);say(r.data.length?"":"Aún no hay nada aquí.");
+  r.data.forEach(x=>{const k=el("article",null,"k");
+    k.append(el("h3",x.titulo||x.nombre));
+    const texto=x.detalle||x.descripcion||x.texto||x.mensaje;if(texto)k.append(el("p",texto));
+    if(t==="mensajes")k.append(el("p",x.email+" "+(x.telefono||"")));
+    if(t==="comentarios"){k.append(el("p",x.aprobado?"Publicado":"Pendiente de aprobar"));
+      k.append(boton(x.aprobado?"Ocultar":"Aprobar",()=>db.from(t).update({aprobado:!x.aprobado}).eq("id",x.id)))}
+    if(t==="videos")k.append(boton(x.chat?"Desactivar chat":"Activar chat",()=>db.from(t).update({chat:!x.chat}).eq("id",x.id)));
+    k.append(boton("Borrar",async()=>{const d=await db.from(tabla).delete().eq("id",x.id);if(!d.error&&x.ruta)await db.storage.from("videos").remove([x.ruta]);return d}));
+    $("lista").append(k)})}
+async function entrar(){
+  if(!(await db.auth.getSession()).data.session)return;
+  if((await db.rpc("es_admin")).data!==true){await db.auth.signOut();return say("Este usuario no es administrador.")}
+  $("login").hidden=true;const n=$("tabs");n.hidden=false;n.replaceChildren();
+  Object.entries(TABS).forEach(([id,nombre])=>{const b=el("button",nombre);b.onclick=()=>{tab=id;$("nuevo").reset();ver()};n.append(b)});
+  const s=el("button","Salir");s.onclick=async()=>{await db.auth.signOut();location.reload()};n.append(s);ver()}
+if(SB_URL.startsWith("https://")&&window.supabase){
+  db=window.supabase.createClient(SB_URL,SB_KEY);entrar();
+  $("login").onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await db.auth.signInWithPassword({email:f.correo.value,password:f.clave.value});if(r.error)return say("Correo o contraseña incorrectos.");say("");entrar()};
+  $("nuevo").onsubmit=async e=>{e.preventDefault();const f=e.target,t=tab;let r;
+    if(t==="videos"){const v=f.video.files[0];let enlace=f.enlace.value.trim()||null,ruta=null;
+      if(!enlace&&!v)return say("Pon un enlace o elige un archivo.");
+      if(!enlace){if(v.size>50*1024*1024)return say("El video pesa más de 50 MB.");
+        say("Subiendo video…");ruta=Date.now()+(v.type==="video/webm"?".webm":".mp4");
+        const s=await db.storage.from("videos").upload(ruta,v);if(s.error)return say(s.error.message)}
+      r=await db.from("videos").insert({titulo:f.titulo.value,descripcion:f.detalle.value,enlace,ruta,chat:f.chat.checked})}
+    else r=await db.from("contenido").insert({tipo:t,titulo:f.titulo.value,detalle:f.detalle.value});
+    if(r.error)return say(r.error.message);f.reset();ver()};
+}else{$("login").onsubmit=e=>e.preventDefault();say("Falta pegar los datos de Supabase en config.js.")}
+</script></body></html>
