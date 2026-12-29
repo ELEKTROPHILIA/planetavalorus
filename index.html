@@ -100,7 +100,20 @@ if(db){
   listar("redes").then(d=>d.forEach(x=>{if(!safe(x.enlace))return;const a=el("a");a.href=x.enlace;a.target="_blank";a.rel="noopener";a.title=x.titulo;a.setAttribute("aria-label",x.titulo);a.append(el("i",null,"fa-brands fa-"+x.titulo.toLowerCase()));$("redes").append(a)}));
 }
 </script><script>
-// Envío directo por FormSubmit. Funciona aunque falle el resto de la página.
-(function(){const f=document.getElementById("fc");f.method="POST";f.target="_blank";
-f.action="https://formsubmit.co/"+"contacto.valorus"+"@"+"gmail.com";})();
+// Envía el formulario en la misma página. Funciona aunque falle el resto.
+(function(){
+  const f=document.getElementById("fc"),b=f.querySelector("button"),s=document.createElement("p");
+  s.setAttribute("role","status");f.append(s);
+  f.addEventListener("submit",async e=>{
+    e.preventDefault();b.disabled=true;s.textContent="Enviando…";
+    const corte=new AbortController(),t=setTimeout(()=>corte.abort(),20000);
+    try{
+      const r=await fetch("https://formsubmit.co/ajax/"+"contacto.valorus"+"@"+"gmail.com",{method:"POST",signal:corte.signal,headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify(Object.fromEntries(new FormData(f)))});
+      const d=await r.json();
+      if(String(d.success)!=="true")throw new Error(d.message||r.status);
+      f.reset();s.textContent="¡Mensaje enviado! Gracias por escribirnos.";
+    }catch(x){s.textContent="No se envió: "+(x.name==="AbortError"?"el servicio no respondió.":x.message)}
+    clearTimeout(t);b.disabled=false;
+  });
+})();
 </script></body></html>
