@@ -35,8 +35,7 @@ a{color:var(--a)}footer{text-align:center;padding:50px 20px 0}
 <section id="alianzas"><h2>Alianzas</h2><div class="k"><p>Escuelas, empresas e instituciones: llevemos juntos los valores a más niñas y niños.</p><a class="btn" href="#contacto">Proponer una alianza</a></div></section>
 <section id="contacto"><h2>Contacto</h2><p style="margin-bottom:16px">Escríbenos a <a href="mailto:contacto.valorus@gmail.com">contacto.valorus@gmail.com</a></p>
 <form action="https://formsubmit.co/contacto.valorus@gmail.com" method="POST"><input type="hidden" name="_subject" value="Mensaje desde Planeta Valorus"><input name="nombre" placeholder="Nombre" aria-label="Nombre" required><input type="email" name="email" placeholder="Correo" aria-label="Correo" required><input name="telefono" placeholder="Teléfono (opcional)" aria-label="Teléfono"><textarea name="mensaje" rows="4" placeholder="Mensaje" aria-label="Mensaje" required></textarea><small>Usaremos tus datos solo para responderte. El mensaje se envía mediante FormSubmit.</small><button class="btn">Enviar mensaje</button></form></section>
-<footer>© 2026 Planeta Valorus<br><a href="#videos" id="adm">Administrar</a> | <a href="panel.html">Panel de control</a>
-<form id="login" hidden style="margin:14px auto"><input type="email" name="correo" placeholder="Correo de administrador" aria-label="Correo" required><input type="password" name="clave" placeholder="Contraseña" aria-label="Contraseña" required><button class="btn">Entrar</button></form></footer>
+<footer>© 2026 Planeta Valorus</footer>
 <div id="bar"><button class="play" id="pb" aria-label="Reproducir radio">▶</button><span id="st" aria-live="polite">Radio detenida</span><input id="vol" type="range" min="0" max="1" step=".05" value="1" aria-label="Volumen"></div>
 <script>
 const U="https://stream.zeno.fm/t3yfvbt3pzzuv",a=new Audio();let on=false;
@@ -51,7 +50,6 @@ vol.oninput=()=>a.volume=vol.value;
 const $=id=>document.getElementById(id), say=t=>$("vmsg").textContent=t;
 let db=null,admin=false;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
-$("adm").onclick=async e=>{e.preventDefault();if(!db)return alert("Primero configura Supabase.");if(admin){await db.auth.signOut();return location.reload()}$("login").hidden=!$("login").hidden};
 function reproductor(x){
   const u=x.enlace||db.storage.from("videos").getPublicUrl(x.ruta).data.publicUrl;
   const yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/);
@@ -85,11 +83,8 @@ async function cargar(){
     $("lista").append(k)});
 }
 function boton(t,accion){const b=el("button",t);b.type="button";b.style.margin="6px";b.onclick=async()=>{if(t.startsWith("Borrar")&&!confirm("¿Seguro que quieres borrar?"))return;const r=await accion();if(r.error)alert(r.error.message);cargar()};return b}
-async function sesion(){const s=(await db.auth.getSession()).data.session;if(s){const r=await db.rpc("es_admin");admin=r.data===true}
-  $("adm").textContent=admin?"Cerrar sesión":"Administrar";cargar()}
 if(SB_URL.startsWith("https://")&&window.supabase){
-  db=window.supabase.createClient(SB_URL,SB_KEY);sesion();
-  $("login").onsubmit=async e=>{e.preventDefault();const f=e.target;const r=await db.auth.signInWithPassword({email:f.correo.value,password:f.clave.value});if(r.error)return alert("Correo o contraseña incorrectos.");f.hidden=true;sesion()};
+  db=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,storageKey:"publico"}});cargar();
 }
 </script><script>
 if(db){
