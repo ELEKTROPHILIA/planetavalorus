@@ -45,8 +45,43 @@ h2{color:#7fe9ff;text-shadow:0 0 14px #19c8ff99}
 input,textarea{background:#0b0828;color:#fff;border:1px solid #6fe3ff88}
 a{color:#7fe9ff}.btn,.btn:link{background:linear-gradient(90deg,#ffc31f,#ff7a3d);color:#160b35;border:0;box-shadow:0 0 18px #ff9d3d88}
 #bar{background:#0a0626ee;border-top:1px solid #7fe9ff;box-shadow:0 -4px 24px #19c8ff66}
-@media(prefers-reduced-motion:reduce){.k,.c{transition:none}}</style></head><body><nav><a href="index.html">← Inicio</a></nav><section><h2 id="h"></h2><div id="l"></div></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script>
+@media(prefers-reduced-motion:reduce){.k,.c{transition:none}}</style><style id="comic">@import url('https://fonts.googleapis.com/css2?family=Bangers&display=swap');
+body{overflow-x:hidden}
+h1,h2{font-family:Bangers,Fredoka,sans-serif;letter-spacing:2px;font-weight:400}
+h1{font-size:clamp(3.2rem,13vw,6.5rem);-webkit-text-stroke:3px #160b35;paint-order:stroke fill;text-shadow:5px 6px 0 #ff3d8b,0 0 30px #ffb300}
+h2{font-size:clamp(2.2rem,8vw,3.2rem);display:inline-block;color:#160b35;background:#ffd23f;border:4px solid #160b35;border-radius:14px;box-shadow:6px 6px 0 #ff3d8b;padding:2px 20px;transform:rotate(-1.5deg);text-shadow:none;margin-bottom:24px}
+.k,.c,#contacto form{background:#1b1452e6;border:4px solid #7fe9ff;border-radius:26px;box-shadow:8px 8px 0 #ff3d8b}
+.k:hover,.c:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:12px 12px 0 #ffd23f}
+.btn{border:3px solid #160b35!important;box-shadow:0 6px 0 #160b35!important;transition:transform .15s}
+.btn:hover{transform:scale(1.08) rotate(-2deg)}.btn:active{transform:translateY(5px)}
+nav a:hover{transform:scale(1.12) rotate(-3deg)}nav a{transition:transform .2s}
+.planeta{animation:f 4s ease-in-out infinite}.planeta:hover{animation:gira 1s}
+@keyframes gira{to{transform:rotate(360deg)}}
+.v{cursor:pointer;font:inherit;text-align:center;min-height:170px}.v b{display:block;font:2rem Bangers,sans-serif;letter-spacing:2px;color:#ffd23f}.v i{display:block;font-style:normal;font-size:3rem}
+.v.on{background:#0f6b5ce6;animation:pop .5s}@keyframes pop{50%{transform:scale(1.1) rotate(3deg)}}
+.in{animation:entra .7s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes entra{from{opacity:0;transform:translateY(50px) scale(.8)}}
+.pow{position:fixed;z-index:30;pointer-events:none;font:2rem Bangers,sans-serif;color:#ffd23f;-webkit-text-stroke:2px #160b35;paint-order:stroke fill;animation:pow .7s forwards}
+@keyframes pow{from{transform:translate(-50%,-50%) scale(.3)}to{transform:translate(-50%,-140%) scale(1.4) rotate(12deg);opacity:0}}
+.fugaz{position:fixed;z-index:-1;top:12%;left:-20%;width:140px;height:3px;border-radius:3px;background:linear-gradient(90deg,#0000,#fff);animation:fugaz 7s linear infinite}
+@keyframes fugaz{0%{transform:translate(0,0) rotate(18deg)}30%,100%{transform:translate(150vw,45vh) rotate(18deg)}}
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-content:center;text-align:center;background:radial-gradient(circle,#3b1d7a,#050318 70%);animation:fuera .6s 2s forwards;cursor:pointer}
+#intro span{font-size:5rem;animation:despega 2s ease-in}#intro b{font:clamp(2.5rem,11vw,5rem) Bangers,sans-serif;color:#ffd23f;text-shadow:4px 4px 0 #ff3d8b;animation:entra .8s}
+@keyframes despega{0%{transform:translateY(40vh)}60%{transform:translateY(0)}100%{transform:translateY(-60vh)}}
+@keyframes fuera{to{opacity:0;visibility:hidden;transform:scale(1.6)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro,.fugaz{display:none}}</style></head><body><div class="fugaz" aria-hidden="true"></div><nav><a href="index.html">← Inicio</a></nav><section><h2 id="h"></h2><div id="l"></div></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script>
 const N={cartelera:"Cartelera",tienda:"Tienda",alianzas:"Alianzas comerciales"};
 let c=new URLSearchParams(location.search).get("c");if(!N[c])c="cartelera";$("h").textContent=N[c];
 if(db)listar(c).then(d=>{d.forEach(x=>$("l").append(tarjeta(x)));if(!d.length)$("l").append(el("p","Muy pronto."))});
+</script><script>
+(function(){
+const calma=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const i=document.getElementById("intro");if(i){i.onclick=()=>i.remove();setTimeout(()=>i.remove(),2700)}
+if(calma)return;
+const ob=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");ob.unobserve(e.target)}}));
+const mira=()=>document.querySelectorAll("section h2,.k,.c,.foto").forEach(n=>{if(!n.dataset.v){n.dataset.v=1;ob.observe(n)}});
+mira();new MutationObserver(mira).observe(document.body,{childList:true,subtree:true});
+document.addEventListener("click",e=>{if(!e.target.closest("button,.btn,nav a"))return;
+const p=document.createElement("span");p.className="pow";p.textContent=["¡POW!","¡ZAS!","¡BOOM!","¡SÚPER!"][Math.random()*4|0];
+p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.append(p);setTimeout(()=>p.remove(),700)});
+})();
 </script></body></html>
