@@ -68,7 +68,16 @@ nav a:hover{transform:scale(1.12) rotate(-3deg)}nav a{transition:transform .2s}
 #intro span{font-size:5rem;animation:despega 2s ease-in}#intro b{font:clamp(2.5rem,11vw,5rem) Bangers,sans-serif;color:#ffd23f;text-shadow:4px 4px 0 #ff3d8b;animation:entra .8s}
 @keyframes despega{0%{transform:translateY(40vh)}60%{transform:translateY(0)}100%{transform:translateY(-60vh)}}
 @keyframes fuera{to{opacity:0;visibility:hidden;transform:scale(1.6)}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro,.fugaz{display:none}}</style></head><body><div class="fugaz" aria-hidden="true"></div><nav><a href="index.html">← Inicio</a></nav><section><h2 id="h"></h2><div id="l"></div></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script>
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#intro,.fugaz{display:none}}</style><style>#prog{position:fixed;top:0;left:0;height:4px;z-index:40;background:linear-gradient(90deg,#7fe9ff,#ffd23f,#ff3d8b);width:0}
+#cielo{position:fixed;inset:0;z-index:-1;pointer-events:none}
+header{min-height:88vh;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden}
+header>*{position:relative}.orb{position:absolute!important;left:50%;top:38%;font-size:2.4rem;animation:orb var(--t) linear infinite}
+@keyframes orb{from{transform:rotate(0) translateX(min(42vw,340px)) rotate(0)}to{transform:rotate(360deg) translateX(min(42vw,340px)) rotate(-360deg)}}
+@media(prefers-reduced-motion:reduce){.orb,#cielo{display:none}}h1,h2{font-family:Orbitron,sans-serif!important;-webkit-text-stroke:0!important}
+h1{font-size:clamp(2.3rem,9vw,5.5rem)!important;background:linear-gradient(90deg,#fff,#7fe9ff,#b59bff,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;animation:brillo 6s linear infinite}
+@keyframes brillo{to{background-position:300%}}
+h2{background:none!important;border:0!important;box-shadow:none!important;color:#fff!important;transform:none!important;padding:0!important;font-size:2rem!important;border-bottom:4px solid #7fe9ff!important;border-radius:0!important}
+.k,.c,#contacto form{background:#ffffff12!important;border:1px solid #ffffff33!important;box-shadow:0 20px 50px #0008!important;backdrop-filter:blur(14px)}</style></head><body><div class="fugaz" aria-hidden="true"></div><nav><a href="index.html">← Inicio</a></nav><section><h2 id="h"></h2><div id="l"></div></section><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script><script src="app.js"></script><script>
 const N={cartelera:"Cartelera",tienda:"Tienda",alianzas:"Alianzas comerciales"};
 let c=new URLSearchParams(location.search).get("c");if(!N[c])c="cartelera";$("h").textContent=N[c];
 if(db)listar(c).then(d=>{d.forEach(x=>$("l").append(tarjeta(x)));if(!d.length)$("l").append(el("p","Muy pronto."))});
