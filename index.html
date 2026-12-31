@@ -124,6 +124,8 @@ function reproductor(x){
   const u=x.enlace||db.storage.from("videos").getPublicUrl(x.ruta).data.publicUrl;
   const yt=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/))([\w-]{11})/);
   if(yt){const i=el("iframe");i.src="https://www.youtube-nocookie.com/embed/"+yt[1];i.title=x.titulo;i.allowFullscreen=true;i.style.cssText="width:100%;aspect-ratio:16/9;border:0";return i}
+  if(/^https:\/\/((www|m|web)\.)?(facebook\.com|fb\.watch)\//.test(u)){const i=el("iframe");i.src="https://www.facebook.com/plugins/video.php?show_text=false&href="+encodeURIComponent(u);i.title=x.titulo;i.allow="autoplay; encrypted-media; picture-in-picture";i.allowFullscreen=true;i.style.cssText="width:100%;aspect-ratio:16/9;border:0";
+    const d=el("div"),a=el("a","Abrir en Facebook");a.href=u;a.target="_blank";a.rel="noopener";d.append(i,a);return d}
   if(!x.enlace||/\.(mp4|webm)(\?|$)/i.test(u)){const v=el("video");v.controls=true;v.preload="metadata";v.style.width="100%";v.src=u;v.onplay=()=>{if(on)stop("Radio detenida")};return v}
   const a=el("a","Ver video","btn");a.href=u.startsWith("https://")?u:"#videos";a.target="_blank";a.rel="noopener";return a;
 }
